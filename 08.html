@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes, viewport-fit=cover">
+    <title>桂林古本伤寒杂病论·第8份</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f5efe0;
+            font-family: 'Noto Serif SC', 'Times New Roman', '宋体', 'Songti SC', 'KaiTi', '楷体', serif;
+            color: #3b2a1a; line-height: 1.85; padding: 6px;
+            display: flex; justify-content: center;
+        }
+        .book-container {
+            max-width: 700px; width: 100%;
+            background: #fdfaf4; border-radius: 12px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.13);
+            padding: 18px 14px 28px; margin: 8px 0;
+        }
+        .book-title { text-align: center; font-size: 1.7rem; font-weight: 700; color: #1e140a; letter-spacing: 0.07em; margin-bottom: 4px; }
+        .book-subtitle { text-align: center; font-size: 0.9rem; color: #7a6248; margin-bottom: 4px; }
+        .part-info { text-align: center; font-size: 0.8rem; color: #9a8a78; margin: 4px 0 10px; }
+        .juan-title {
+            text-align: center; font-size: 1.4rem; font-weight: 700; margin: 26px 0 10px;
+            color: #1e140a; letter-spacing: 0.06em; border-bottom: 1px solid #dacbb4; padding-bottom: 10px;
+        }
+        .pian-title {
+            text-align: center; font-size: 1.2rem; font-weight: 600; margin: 18px 0 12px;
+            color: #2b1d0e; letter-spacing: 0.05em;
+        }
+        .tiaowen-block {
+            margin: 5px 0; padding: 6px 4px; border-left: 2px solid transparent;
+            transition: background 0.2s;
+        }
+        .tiaowen-block:hover { background: rgba(200,170,130,0.06); border-left-color: #b39264; }
+        .tiaowen-number { font-weight: 700; color: #5e3e1a; margin-right: 4px; white-space: nowrap; }
+        .tiaowen-text { color: #3b2a1a; }
+        .note-link {
+            display: inline-flex; align-items: center; gap: 2px; margin-left: 6px;
+            font-size: 0.78rem; color: #5d7a9e; text-decoration: none;
+            border: 1px solid #cbd6e4; border-radius: 14px; padding: 1px 10px;
+            background: #f7faff; white-space: nowrap; transition: all 0.2s;
+            cursor: pointer; font-weight: 500; vertical-align: middle;
+        }
+        .note-link:active { background: #5d7a9e; color: #fff; border-color: #5d7a9e; }
+
+        .formula-block { color: #0a3147; }
+        .formula-name { font-weight: 700; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; backdrop-filter: blur(3px);
+        }
+        .modal-dialog {
+            background: #fffef7; border-radius: 14px; max-width: 500px; width: 100%;
+            max-height: 80vh; display: flex; flex-direction: column;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.25); border: 1px solid #d4c8b8; overflow: hidden;
+        }
+        .modal-header {
+            padding: 14px 18px; background: #f6f0e7; border-bottom: 1px solid #d4c8b8;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-title { font-weight: 700; color: #2c1f14; }
+        .modal-close {
+            background: none; border: 1px solid #b39264; color: #5e3e1a;
+            font-size: 1.2rem; width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; background: #fff;
+        }
+        .modal-body { padding: 16px 18px; overflow-y: auto; color: #3b2a1a; line-height: 1.7; }
+    </style>
+</head>
+<body>
+<div class="book-container" id="book-content"></div>
+<div id="modal-overlay" class="modal-overlay" style="display:none;">
+    <div class="modal-dialog">
+        <div class="modal-header"><span class="modal-title" id="modal-title">注解</span><button class="modal-close" id="modal-close">✕</button></div>
+        <div class="modal-body" id="modal-body"></div>
+    </div>
+</div>
+
+<script>
+// ========== 桂林古本伤寒杂病论 卷第十 辨少阳病脉证并治 + 辨太阴病脉证并治 ==========
+var BOOK_TEXT = `伤寒杂病论卷第十
+辨少阳病脉证并治 
+【10.1】少阳之为病，口苦，咽干，目眩是也。
+【10.2】少阳中风，两耳无所闻，目赤，胸中满而烦者，不可吐下，吐下则悸而惊。
+【10.3】伤寒，脉弦细，头痛，发热者，属少阳，不可发汗；汗则谵语，烦躁，此属胃不和也，和之则愈。
+【10.4】本太阳病，不解，转入少阳者，胁下鞕满，干呕不能食，往来寒热，脉沉弦者，不可吐下，与小柴胡汤。
+小柴胡汤方
+柴胡八两 人参三两 黄芩三两 甘草三两（炙） 半夏半升（洗） 生姜三两（切） 大枣十二枚（劈）
+右七味，以水一斗二升，煮取六升，去滓，再煎取三升，温服一升，日三服。
+【10.5】少阳病，气上逆，今胁下痛，甚则呕逆，此为胆气不降也，柴胡芍药枳实甘草汤主之。
+柴胡芍药枳实甘草汤方
+柴胡八两 芍药三两 枳实四枚（炙） 甘草三两（炙）
+右四味，以水一斗，煮取六升，去滓，再煎取三升，温服一升，日三服。
+【10.6】若以吐下、发汗、温针，谵语，柴胡汤证罢者，此为坏病，知犯何逆，以法救之，柴胡汤不中与也。
+【10.7】三阳合病，脉浮大，上关上，但欲眠睡，目合则汗，此上焦不通故也，宜小柴胡汤。（方见上）
+【10.8】伤寒四五日，无大热，其人躁烦者，此为阳去入阴故也。
+【10.9】伤寒三日，三阳为尽，三阴当受邪，其人反能食而不呕者，此为三阴不受邪也。
+【10.10】伤寒三日，少阳脉小者，为欲已也。
+【10.11】少阳病欲解时，从寅至辰上。
+辨太阴病脉证并治 
+【10.12】太阴之为病，腹满而吐，食不下，自利益甚，时腹自痛，若下之，必胸下结鞕。
+【10.13】太阴中风，四肢烦疼，阳微阴涩而长者，为欲愈。
+【10.14】太阴病，脉浮者，可发汗，宜桂枝汤。
+桂枝汤方
+桂枝三两 芍药三两 甘草二两（炙） 生姜三两（切） 大枣十二枚（劈）
+右五味，以水七升，煮取三升，去滓，温服一升，须臾啜热粥一升，以助药力，温覆取汗，不汗再服。
+【10.15】自利不渴者，属太阴，以其脏有寒故也，当温之，宜服理中、四逆辈。
+【10.16】伤寒脉浮而缓、手足自温者，系在太阴。太阴当发身黄；若小便自利者，不能发黄。至七八日，虽暴烦、下利日十余行，必自止，以脾家实，腐秽当去故也。
+【10.17】本太阳病，医反下之，因尔腹满时痛者，属太阴也，桂枝加芍药汤主之；大实痛者，桂枝加大黄汤主之。
+桂枝加芍药汤方
+桂枝三两 芍药六两 甘草二两（炙） 生姜三两（切） 大枣十二枚（劈）
+右五味，以水七升，煮取三升，去滓，温分三服。
+桂枝加大黄汤方
+桂枝三两 生姜三两（切）  大黄二两 大枣十二枚（劈）  芍药六两  甘草二两（炙）
+右六味，以水七升，煮取三升，去滓，温服一升，日三服。
+【10.18】太阴病，脉弱，其人续自便利，设当行大黄、芍药者，宜减之，以其人胃气弱，易动故也。
+【10.19】太阴病，大便反鞕，腹中胀满者，此脾气不转也，宜白术枳实干姜白蜜汤；若不胀满，反短气者，黄芪五物汤加干姜半夏主之。
+白术枳实干姜白蜜汤方
+白术三两 枳实一两半 干姜一两 白蜜二两
+右四味，以水六升，先煮三味，去滓，取三升，纳白蜜烊消，温服一升，日三服。
+黄芪五物加干姜半夏汤方
+黄芪三两 桂枝三两 芍药三两 生姜六两（切） 大枣十二枚（劈） 干姜三两 半夏半升（洗）
+右七味，以水一斗，煮取五升，去滓，再煎取三升，分温三服。
+【10.20】太阴病，渴欲饮水，饮水即吐者，此为水在膈上，宜半夏茯苓汤。
+半夏茯苓汤方
+半夏一升 茯苓四两 泽泻二两 干姜一两
+右四味，以水四升，煮取三升，去滓，分温再服，小便利，则愈。
+【10.21】太阴病，下利，口渴，脉虚而微数者，此津液伤也，宜人参白术芍药甘草汤。
+人参白术芍药甘草汤方
+人参三两 白术三两 芍药三两 甘草二两（炙）
+右四味，以水五升，煮取三升，去滓，温服一升，日三服。
+【10.22】太阴病，不下利、吐逆，但苦腹大而胀者，此脾气实也，厚朴四物汤主之。
+厚朴四物汤方
+厚朴二两（炙） 枳实三枚（炙） 半夏半升（洗） 橘皮一两
+右四味，以水五升，煮取三升，去滓，温服一升，日三服。
+【10.23】太阴病，不吐、不满，但遗矢无度者，虚故也，理中加黄芪汤主之。
+理中加黄芪汤方
+人参三两 白术三两 干姜三两 甘草三两（炙） 黄芪三两
+右五味，以水八升，煮取三升，去滓，温服一升，日三服。
+【10.24】太阴病，欲吐不吐，下利时甚时疏，脉浮涩者，桂枝去芍药加茯苓白术汤主之。
+桂枝去芍药加茯苓白术汤方
+桂枝三两 甘草二两（炙） 茯苓三两 白术三两 生姜三两（切） 大枣十二枚（劈）
+右六味，以水八升，煮取三升，去滓，温服一升，日三服。
+【10.25】太阴病，吐逆，腹中冷痛，雷鸣下利，脉沉紧者，小柴胡加茯苓白术汤主之。
+小柴胡加茯苓白术汤方
+柴胡半斤 黄芩三两 人参三两 半夏半升（洗） 甘草三两（炙） 生姜三两（切） 大枣十二枚（劈） 茯苓三两 白术三两
+右九味，以水一斗二升，煮取六升，去滓，再煎取三升，温服一升，日三服。
+【10.26】太阴病，有宿食，脉滑而实者，可下之，宜承气辈；若大便溏者，宜厚朴枳实白术甘草汤。
+厚朴枳实白术甘草汤方
+厚朴三两 枳实三两 白术二两 甘草二两
+右四味，以水六升，煮取三升，去滓，温服一升，日三服。
+【10.27】太阴病欲解时，从亥至丑上。`;
+
+// ========== 渲染逻辑 ==========
+function escapeHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function isFormulaStart(line) {
+    var t = line.trim();
+    return /^[\u4e00-\u9fff]+(?:汤|散|丸|膏|丹|酒|煎)(?:方)?$/.test(t) && t.indexOf('【') === -1;
+}
+
+function parseAndRender(text) {
+    var lines = text.split('\n');
+    var html = '';
+    var i = 0;
+    html += '<div class="book-title">桂林古本伤寒杂病论</div>';
+    html += '<div class="book-subtitle">汉·长沙太守南阳张机 序</div>';
+    html += '<div class="part-info">📘 第8份：卷第十·辨少阳病脉证并治 + 辨太阴病脉证并治</div>';
+
+    while (i < lines.length) {
+        var trimmed = lines[i].trim();
+        if (!trimmed) { i++; continue; }
+
+        if (/^伤寒杂病论卷/.test(trimmed)) {
+            html += '<div class="juan-title">' + escapeHtml(trimmed) + '</div>';
+            i++; continue;
+        }
+        if (/^辨少阳病脉证并治|辨太阴病脉证并治/.test(trimmed) && trimmed.indexOf('【') === -1) {
+            html += '<div class="pian-title">' + escapeHtml(trimmed) + '</div>';
+            i++; continue;
+        }
+
+        // 药方处理
+        if (isFormulaStart(trimmed)) {
+            var formulaHtml = '<div class="formula-block">';
+            while (i < lines.length) {
+                var cur = lines[i].trim();
+                if (!cur) { i++; continue; }
+                if (/^【\d+\.\d+】/.test(cur) || /^伤寒杂病论卷/.test(cur) || /^辨少阳病脉证并治|辨太阴病脉证并治/.test(cur)) break;
+                if (isFormulaStart(cur) && cur !== trimmed) break;
+                if (isFormulaStart(cur) || cur === trimmed) {
+                    formulaHtml += '<div class="formula-name">' + escapeHtml(cur) + '</div>';
+                } else {
+                    formulaHtml += '<div>' + escapeHtml(cur) + '</div>';
+                }
+                i++;
+            }
+            formulaHtml += '</div>';
+            html += formulaHtml;
+            continue;
+        }
+
+        // 条文
+        if (/^【\d+\.\d+】/.test(trimmed)) {
+            var match = trimmed.match(/^(【\d+\.\d+】)(.*)/);
+            if (match) {
+                var num = match[1], content = match[2].trim();
+                html += '<div class="tiaowen-block"><span class="tiaowen-number">' + escapeHtml(num) + '</span><span class="tiaowen-text">' + escapeHtml(content) + '</span> <a class="note-link" data-id="' + escapeHtml(num).slice(1, -1) + '" href="javascript:void(0)">📖注</a></div>';
+            }
+            i++;
+            continue;
+        }
+
+        html += '<div>' + escapeHtml(trimmed) + '</div>';
+        i++;
+    }
+    return html;
+}
+
+document.getElementById('book-content').innerHTML = parseAndRender(BOOK_TEXT);
+
+// ========== 注解加载 ==========
+(function() {
+    function loadMarked(cb) {
+        if (typeof marked !== 'undefined') { cb(); return; }
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+        s.onload = cb;
+        document.head.appendChild(s);
+    }
+
+    function initAnnotations() {
+        var overlay = document.getElementById('modal-overlay');
+        var modalBody = document.getElementById('modal-body');
+        var modalTitle = document.getElementById('modal-title');
+        var closeBtn = document.getElementById('modal-close');
+        var book = document.getElementById('book-content');
+        if (!overlay || !modalBody || !book) return;
+
+        function closeModal() {
+            overlay.style.display = 'none';
+            modalBody.innerHTML = '';
+        }
+        closeBtn.onclick = closeModal;
+        overlay.onclick = function(e) { if (e.target === overlay) closeModal(); };
+        document.onkeydown = function(e) { if (e.key === 'Escape' && overlay.style.display === 'flex') closeModal(); };
+
+        var newBook = book.cloneNode(true);
+        book.parentNode.replaceChild(newBook, book);
+        newBook.onclick = function(e) {
+            var link = e.target.closest('.note-link');
+            if (!link) return;
+            e.preventDefault();
+            var id = link.getAttribute('data-id');
+            var parts = id.split('.');
+            var juan = parts[0];
+            var path = 'data/juan' + juan + '/' + id + '.txt';
+
+            modalTitle.textContent = '【' + id + '】注解';
+            modalBody.innerHTML = '<p style="text-align:center;">加载中...</p>';
+            overlay.style.display = 'flex';
+
+            fetch(path)
+                .then(function(res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.text();
+                })
+                .then(function(md) {
+                    loadMarked(function() {
+                        modalBody.innerHTML = marked.parse(md);
+                    });
+                })
+                .catch(function(err) {
+                    modalBody.innerHTML = '<p style="color:#8b7355;">📝 <strong>' + id + '</strong> 的注解待添加。<br><small>（' + err.message + '）</small></p>';
+                });
+        };
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAnnotations);
+    } else {
+        initAnnotations();
+    }
+})();
+</script>
+<!-- 悬浮返回按钮 -->
+<style>
+.floating-back-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 999;
+    background: rgba(232, 221, 206, 0.92);
+    color: #3b2a1a;
+    border: 1px solid #b39264;
+    border-radius: 24px;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    font-family: inherit;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    transition: background 0.2s;
+    display: inline-block;
+}
+.floating-back-btn:active {
+    background: rgba(200, 170, 130, 0.9);
+}
+</style>
+<a href="index.html" class="floating-back-btn">← 返回目录</a>
+
+</body>
+</html>
